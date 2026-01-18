@@ -70,6 +70,17 @@ desktop.ini
 .env
 .env.local
 
-# Test documents
+# Test documents and generated PDFs
 layer_1/tests/test_docs/
 layer_1/tests/test_mutations/
+
+# Validation output files (JSON reports)
+layer_1/integrity_validation/output/
+layer_1/structural_validation/output/
+
+# Generated mutation test PDFs
+layer_1/tests/test_docs/structural_tests/*.pdf
+
+# Large test files (keep directory structure but ignore PDFs)
+*.pdf
+!layer_1/tests/test_mutations/original/*.pdf

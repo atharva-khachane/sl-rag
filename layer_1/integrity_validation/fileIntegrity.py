@@ -4,6 +4,8 @@ from pathlib import Path
 import magic
 import fitz  # PyMuPDF
 
+import json
+from datetime import datetime
 
 # =========================
 # POLICY CONSTANTS
@@ -115,10 +117,6 @@ def inspectPdfSecurity(filePath: Path) -> tuple[bool, list]:
 
 
 
-# =========================
-# PUBLIC ENTRY POINT
-# =========================
-
 def validateFileIntegrity(filePath: str) -> dict:
     filePath = Path(filePath)
 
@@ -147,3 +145,42 @@ def validateFileIntegrity(filePath: str) -> dict:
         "externalReferenceDetails": externalReferenceDetails
     }
 
+
+# =========================
+# Final Report Generation
+# =========================
+def writeStep0Report(report: dict, outputDir: Path) -> Path:
+    outputDir.mkdir(parents=True, exist_ok=True)
+
+    report["timestamp"] = datetime.utcnow().isoformat()
+    report["step"] = "STEP-0-INTEGRITY"
+
+    outPath = outputDir / f"{report['sha256']}.json"
+
+    with open(outPath, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+
+    return outPath
+
+
+# =========================
+# PUBLIC ENTRY POINT
+# =========================
+
+def runStep0(filePath: str, outputDir: str) -> Path:
+    try:
+        report = validateFileIntegrity(filePath)
+        report["status"] = "PASS"
+
+    except FileIntegrityError as e:
+        filePathObj = Path(filePath)
+
+        report = {
+            "status": "FAIL",
+            "step": "STEP-0-INTEGRITY",
+            "sha256": computeSha256(filePathObj),
+            "failureReason": str(e),
+            "timestamp": datetime.utcnow().isoformat()
+        }
+
+    return writeStep0Report(report, Path(outputDir))
